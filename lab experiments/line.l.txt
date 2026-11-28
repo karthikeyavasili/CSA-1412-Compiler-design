@@ -1,0 +1,56 @@
+%{
+#include <stdio.h>
+
+// Global counter for lines
+int line_count = 0;
+
+// File pointer for output
+FILE *out_fp;
+%}
+
+%%
+// Match newline characters and increment counter
+\n      { line_count++; }
+
+// Match any other character and ignore
+.       { /* do nothing */ }
+
+%%
+
+int main(int argc, char *argv[]) {
+    // Validate arguments: input file and output file
+    if (argc != 3) {
+        fprintf(stderr, "Usage: %s <input_file> <output_file>\n", argv[0]);
+        return 1;
+    }
+
+    // Open input file for reading
+    FILE *in_fp = fopen(argv[1], "r");
+    if (!in_fp) {
+        perror("Error opening input file");
+        return 1;
+    }
+
+    // Open output file for writing
+    out_fp = fopen(argv[2], "w");
+    if (!out_fp) {
+        perror("Error opening output file");
+        fclose(in_fp);
+        return 1;
+    }
+
+    // Set Lex to read from input file
+    yyin = in_fp;
+
+    // Run the lexer
+    yylex();
+
+    // Write result to output file
+    fprintf(out_fp, "Number of lines: %d\n", line_count);
+
+    // Close files
+    fclose(in_fp);
+    fclose(out_fp);
+
+    return 0;
+}
